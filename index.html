@@ -19,12 +19,12 @@ nav .wrap{display:flex;gap:1.3rem;flex-wrap:wrap}nav a{text-decoration:none}nav 
 .hero{display:grid;grid-template-columns:1.4fr 1fr;gap:3rem;align-items:center}
 .hero p{font-size:1.2rem;margin:1.2rem 0 2rem;max-width:34rem}
 .btn{display:inline-block;padding:.8rem 1.4rem;border-radius:99px;background:var(--coral);color:#fff;font-weight:600;text-decoration:none;margin:0 .5rem .5rem 0}
-.btn.alt{background:none;border:2px solid currentColor}
+.btn.alt{background:var(--ink);border:2px solid currentColor}
 figure{position:relative;overflow:hidden;background:repeating-linear-gradient(45deg,#bfe4dd 0 14px,#cdebe6 14px 28px);color:var(--ink);border-radius:18px;aspect-ratio:4/3;display:grid;place-items:center;text-align:center}
 figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 figcaption{padding:1rem;font-weight:600}
 figure img+figcaption{position:absolute;left:0;right:0;bottom:0;background:#0b3a42cc;color:#fff;padding:.5rem 1rem}
-.portrait{aspect-ratio:4/5;border-radius:999px 999px 24px 24px;border:8px solid var(--aqua)}
+.portrait{aspect-ratio:4/5;border-radius:999px 999px 24px 24px;border:8px solid var(--ink)}
 .time{list-style:none;padding:0}
 .time li{display:grid;grid-template-columns:15rem 1fr;gap:1.5rem;padding:1.4rem 0;border-top:2px solid #0b3a4222}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin-bottom:3rem}
@@ -39,8 +39,20 @@ figure img+figcaption{position:absolute;left:0;right:0;bottom:0;background:#0b3a
 footer{padding:2rem 0;text-align:center}
 @media(max-width:760px){.hero,.contact,.time li{grid-template-columns:1fr}.time li{gap:.3rem}nav b{width:100%}section{padding:3.5rem 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* stacking pages */
+body>header,main>section{position:sticky;z-index:1;min-height:calc(100vh - var(--nav,56px));border-radius:28px 28px 0 0;box-shadow:0 -12px 30px #0004}
+main>section{background:var(--mint)}main>section.dark{background:var(--ink)}
+main>.wrap{width:100%;padding-inline:max(1.25rem,(100% - 1100px)/2)}
+body>header{display:grid;align-items:center}main>.contact{align-content:center}
+footer.wrap{position:relative;z-index:1;background:var(--mint);width:100%}
+body.flat>header,body.flat main>section{position:relative;top:0!important}
+figure:has(img){cursor:zoom-in}
+dialog{margin:auto;border:0;padding:0;background:none;max-width:96vw;cursor:zoom-out}
+dialog img{display:block;max-width:96vw;max-height:88vh;border-radius:12px}
+dialog button{display:block;margin:0 0 .5rem auto;border:0;border-radius:99px;padding:.4rem 1rem;font:inherit;cursor:pointer}
+dialog::backdrop{background:#000d}
 </style></head><body>
-<nav><div class="wrap"><b>🦷 Dr. Abdus Sabur</b><a href="#journey">Journey</a><a href="#moments">Moments</a><a href="#travel">Travel</a><a href="#contact">Contact</a></div></nav>
+<nav><div class="wrap"><b><img src="images/logo.png" alt="" style="height:36px;width:auto;vertical-align:middle;margin-right:.5rem" onerror="this.replaceWith('🦷 ')">Dr. Abdus Sabur</b><a href="#journey">Journey</a><a href="#moments">Moments</a><a href="#travel">Travel</a><a href="#contact">Contact</a></div></nav>
 
 <header class="dark"><section class="wrap hero">
 <div><h1>Dr. Abdus Sabur</h1>
@@ -78,4 +90,19 @@ function add(id,list){list.forEach(([f,t])=>{document.getElementById(id).insertA
 add('g1',[['graduation','BDS graduation'],['internship','Internship days'],['dhaka-dental','Dhaka Dental College'],['clinic-opening','Clinic opening'],['chamber','At the chamber'],['achievement','Certificates and awards']]);
 add('g2',[1,2,3,4,5,6].map(n=>['travel-'+n,'Travel moment '+n]));
 '🇧🇩 Bangladesh,🇲🇾 Malaysia,🇸🇬 Singapore,🇹🇭 Thailand,🇰🇭 Cambodia,🇮🇳 India,🇱🇦 Laos,🇱🇰 Sri Lanka,🇻🇳 Vietnam,🇦🇪 UAE,🇸🇦 Saudi Arabia,🇨🇳 China,🇭🇰 Hong Kong,🇵🇭 Philippines,🇧🇳 Brunei,🇳🇵 Nepal'.split(',').forEach(s=>{const i=s.indexOf(' ');document.getElementById('stamps').insertAdjacentHTML('beforeend',`<span><i>${s.slice(0,i)}</i>${s.slice(i+1)}</span>`)});
+const panels=[...document.querySelectorAll('body>header,main>section')],nav=document.querySelector('nav');
+function stack(){const n=nav.offsetHeight;document.documentElement.style.setProperty('--nav',n+'px');
+panels.forEach(p=>p.style.top=Math.min(n,innerHeight-p.offsetHeight)+'px')}
+const ro=new ResizeObserver(stack);panels.forEach(p=>ro.observe(p));addEventListener('resize',stack);stack();
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.hash);if(!t)return;e.preventDefault();
+document.body.classList.add('flat');const y=t.getBoundingClientRect().top+scrollY-nav.offsetHeight;document.body.classList.remove('flat');
+scrollTo({top:y});history.pushState(null,'',a.hash)}));
+</script><dialog id="zoom"><button>Close ✕</button><img alt=""></dialog>
+<script>
+const zoom=document.getElementById('zoom'),big=zoom.querySelector('img');
+function openPhoto(el){const i=el.closest('figure')?.querySelector('img');if(!i)return;big.src=i.src;big.alt=i.alt;zoom.showModal()}
+document.querySelectorAll('figure img').forEach(i=>i.tabIndex=0);
+document.addEventListener('click',e=>openPhoto(e.target));
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('figure img'))openPhoto(e.target)});
+zoom.addEventListener('click',()=>zoom.close());
 </script></body></html>
